@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutbolPASS - Precios</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: #0a0a0a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .flyer {
+    width: 1080px;
+    height: 1080px;
+    background: #0d0d0d;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Grid background */
+  .grid-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(50,205,50,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(50,205,50,0.06) 1px, transparent 1px);
+    background-size: 55px 55px;
+    z-index: 0;
+  }
+
+  /* Top green glow */
+  .glow-top {
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 300px;
+    background: radial-gradient(ellipse, rgba(57,255,20,0.18) 0%, transparent 70%);
+    z-index: 1;
+  }
+
+  /* Bottom glow */
+  .glow-bottom {
+    position: absolute;
+    bottom: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 250px;
+    background: radial-gradient(ellipse, rgba(57,255,20,0.10) 0%, transparent 70%);
+    z-index: 1;
+  }
+
+  /* Watermark top right */
+  .watermark {
+    position: absolute;
+    top: 22px; right: 28px;
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    z-index: 10;
+  }
+
+  /* Content wrapper */
+  .content {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 52px 64px 0px;
+    gap: 0;
+  }
+
+  /* Spacer empuja fondo hacia abajo */
+  .spacer { flex: 1; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  .header-sub {
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .header-title {
+    font-size: 56px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+  }
+
+  .header-title span { color: #1aff1a; }
+
+  .header-divider {
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, #1aff1a, #00cc00);
+    border-radius: 2px;
+    margin: 14px auto 0;
+  }
+
+  /* Analyst banner — spans full width between header and cards */
+  .analyst-banner {
+    width: 100%;
+    background: linear-gradient(90deg, rgba(26,255,26,0.08), rgba(26,255,26,0.04));
+    border: 1px solid rgba(26,255,26,0.25);
+    border-radius: 12px;
+    padding: 13px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .analyst-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .analyst-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.3px;
+  }
+
+  .analyst-text span {
+    color: #1aff1a;
+    font-weight: 800;
+  }
+
+  /* Cards container */
+  .cards {
+    display: flex;
+    gap: 26px;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    flex: 1;
+    border-radius: 20px;
+    padding: 26px 24px 24px;
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    background: linear-gradient(160deg, #1a1a1a 0%, #111111 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .card.featured {
+    border-color: #1aff1a;
+    background: linear-gradient(160deg, #0f1f0f 0%, #0a1a0a 100%);
+    transform: scale(1.03);
+  }
+
+  .card.featured::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #1aff1a, #00ff88);
+  }
+
+  /* Popular badge */
+  .popular-badge {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: #1aff1a;
+    color: #000;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    font-size: 24px;
+  }
+
+  .card-icon.basic { background: rgba(255,255,255,0.07); }
+  .card-icon.full  { background: rgba(26,255,26,0.12); }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .card-label.basic { color: rgba(255,255,255,0.4); }
+  .card-label.full  { color: #1aff1a; }
+
+  /* Names: plain white, no split color */
+  .card-name {
+    font-size: 30px;
+    font-weight: 900;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.48);
+    font-weight: 600;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+
+  .card-divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    margin-bottom: 14px;
+  }
+
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.72);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .feature-list li::before {
+    content: '✓';
+    color: #1aff1a;
+    font-weight: 900;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Motion graphics item — very subtle, almost a footnote */
+  .feature-list li.extra {
+    color: rgba(255,255,255,0.28);
+    font-style: italic;
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .feature-list li.extra::before {
+    content: '·';
+    color: rgba(255,255,255,0.25);
+    font-size: 16px;
+    line-height: 1;
+    margin-top: -1px;
+  }
+
+  .price-block {
+    margin-top: auto;
+    width: 100%;
+  }
+
+  .price-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.32);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .price {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    line-height: 1;
+  }
+
+  .price .currency {
+    font-size: 22px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.55);
+    line-height: 1;
+  }
+
+  .price-num {
+    font-size: 44px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -1.5px;
+    line-height: 1;
+  }
+
+  .price .period {
+    font-size: 12px;
+    color: rgba(255,255,255,0.38);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .price.green .currency { color: rgba(26,255,26,0.65); }
+  .price.green .price-num { color: #1aff1a; }
+  .price.green .period { color: rgba(26,255,26,0.4); }
+
+  /* Personalization banner */
+  .custom-banner {
+    width: 100%;
+    background: linear-gradient(90deg, #0d1f0d, #111);
+    border: 1.5px solid rgba(26,255,26,0.28);
+    border-radius: 16px;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .custom-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .custom-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(26,255,26,0.1);
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .custom-text h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+
+  .custom-text p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.42);
+    font-weight: 600;
+  }
+
+  .custom-price {
+    text-align: right;
+  }
+
+  .custom-price .add {
+    font-size: 11px;
+    color: rgba(26,255,26,0.65);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .custom-price .amount {
+    font-size: 30px;
+    font-weight: 900;
+    color: #1aff1a;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .custom-price .per {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    font-weight: 600;
+  }
+
+  /* WhatsApp button */
+  .wsp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #1aff1a;
+    color: #000;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    text-decoration: none;
+    padding: 16px 40px;
+    border-radius: 50px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 5;
+    margin-bottom: 22px;
+    box-shadow: 0 0 30px rgba(26,255,26,0.3);
+  }
+
+  .wsp-btn svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  /* Mundial preventa badge */
+  .preventa-badge {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(90deg, rgba(26,255,26,0.07), rgba(26,255,26,0.03));
+    border: 1px solid rgba(26,255,26,0.2);
+    border-radius: 30px;
+    padding: 8px 22px;
+    margin-bottom: 14px;
+  }
+
+  .preventa-icon { font-size: 15px; }
+
+  .preventa-text {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .preventa-text strong {
+    color: #1aff1a;
+    font-weight: 800;
+  }
+
+  /* Leagues strip */
+  .leagues-strip {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    padding: 0 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 22px;
+    opacity: 0.32;
+  }
+
+  .league-dot {
+    width: 7px; height: 7px;
+    background: #1aff1a;
+    border-radius: 50%;
+  }
+
+  .league-name {
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Footer */
+  .footer {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    padding: 0 64px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-center {
+    text-align: center;
+  }
+
+  .footer-center p {
+    font-size: 10px;
+    color: rgba(255,255,255,0.18);
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Entevisual logo SVG container */
+  .entevisual-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0px;
+    opacity: 0.75;
+  }
+
+  .entevisual-logo svg {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="flyer">
+  <div class="grid-bg"></div>
+  <div class="glow-top"></div>
+  <div class="glow-bottom"></div>
+
+  <div class="watermark">@Entevisual</div>
+
+  <div class="content">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-sub">Elegí tu plan</div>
+      <div class="header-title">Futbol<span>PASS</span></div>
+      <div class="header-divider"></div>
+    </div>
+
+    <!-- Cards -->
+    <div class="cards">
+
+      <!-- Básico -->
+      <div class="card">
+        <div class="card-icon basic">⚽</div>
+        <div class="card-label basic">FutbolPASS</div>
+        <div class="card-name">Básico</div>
+        <div class="card-desc">Partidos más relevantes</div>
+        <div class="card-divider"></div>
+        <ul class="feature-list">
+          <li>Hasta 15 partidos al mes</li>
+          <li>Competencias principales</li>
+          <li class="extra">Motion Graphics + material publicitario adicional en fechas de menor volumen</li>
+        </ul>
+        <div class="price-block">
+          <div class="price-label">precio mensual</div>
+          <div class="price">
+            <div class="price-row">
+              <span class="currency">$</span>
+              <span class="price-num">160.000</span>
+            </div>
+            <span class="period">/ mes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full -->
+      <div class="card featured">
+        <div class="popular-badge">⭐ Popular</div>
+        <div class="card-icon full">🏆</div>
+        <div class="card-label full">FutbolPASS</div>
+        <div class="card-name">Full</div>
+        <div class="card-desc">Cobertura completa</div>
+        <div class="card-divider"></div>
+        <ul class="feature-list">
+          <li>Hasta 25 partidos al mes</li>
+          <li>Todas las competencias</li>
+          <li class="extra">Motion Graphics + material publicitario adicional en fechas de menor volumen</li>
+        </ul>
+        <div class="price-block">
+          <div class="price-label">precio mensual</div>
+          <div class="price green">
+            <div class="price-row">
+              <span class="currency">$</span>
+              <span class="price-num">280.000</span>
+            </div>
+            <span class="period">/ mes</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Personalization add-on -->
+    <div class="analyst-banner" style="margin-bottom:16px;">
+      <div class="analyst-icon">📊</div>
+      <div class="analyst-text">
+        <span>Selección de partidos</span> a cargo de Analista Deportivo
+      </div>
+    </div>
+
+    <div class="custom-banner">
+      <div class="custom-left">
+        <div class="custom-icon">🎨</div>
+        <div class="custom-text">
+          <h3>Logo + Marca de Agua</h3>
+          <p>Identidad visual integrada en cada placa de tu plan</p>
+        </div>
+      </div>
+      <div class="custom-price">
+        <div class="add">Adicional</div>
+        <div class="amount">+$30.000</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- WhatsApp CTA -->
+  <a href="https://wa.me/message/YTZEDUUP7HVHD1" target="_blank" class="wsp-btn">
+    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    Quiero mi plan
+  </a>
+
+  <!-- Leagues -->
+  <div class="leagues-strip">
+    <div class="league-dot"></div>
+    <div class="league-name">Champions</div>
+    <div class="league-dot"></div>
+    <div class="league-name">Premier</div>
+    <div class="league-dot"></div>
+    <div class="league-name">LaLiga</div>
+    <div class="league-dot"></div>
+    <div class="league-name">Serie A</div>
+    <div class="league-dot"></div>
+    <div class="league-name">Libertadores</div>
+    <div class="league-dot"></div>
+    <div class="league-name">LPF</div>
+    <div class="league-dot"></div>
+    <div class="league-name" style="color:#1aff1a; opacity:1; font-size:13px;">+</div>
+  </div>
+
+  <!-- Mundial preventa badge -->
+  <div class="preventa-badge" style="margin-bottom:12px;">
+    <span class="preventa-icon">🌍</span>
+    <span class="preventa-text">Edición Mundial · <strong>Preventa disponible</strong></span>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+
+    <div style="width:100px;"></div>
+
+    <div class="footer-center">
+      <p>Diseño publicitario deportivo · iGaming</p>
+    </div>
+
+    <div style="color:rgba(255,255,255,0.22); font-size:12px; font-weight:600; letter-spacing:1px;">
+      @Entevisual
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>
